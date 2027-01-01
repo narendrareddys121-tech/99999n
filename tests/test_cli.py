@@ -262,6 +262,23 @@ class TestCreateCommand:
 
     @patch("fastapi_gen.cli.generate_project")
     @patch("fastapi_gen.cli.post_generation_tasks")
+    def test_create_with_mongodb_crud(
+        self,
+        mock_post_gen: MagicMock,
+        mock_generate: MagicMock,
+        runner: CliRunner,
+        tmp_path: Path,
+    ) -> None:
+        mock_generate.return_value = tmp_path / "myproject"
+
+        result = runner.invoke(create, ["myproject", "--mongodb-crud"])
+
+        assert result.exit_code == 0
+        config = mock_generate.call_args[0][0]
+        assert config.enable_mongodb_crud is True
+
+    @patch("fastapi_gen.cli.generate_project")
+    @patch("fastapi_gen.cli.post_generation_tasks")
     def test_create_with_no_logfire(
         self,
         mock_post_gen: MagicMock,

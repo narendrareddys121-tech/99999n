@@ -1,4 +1,5 @@
 {%- if cookiecutter.use_pydantic_ai or cookiecutter.use_langchain or cookiecutter.use_langgraph or cookiecutter.use_deepagents or cookiecutter.use_pydantic_deep %}
+# ruff: noqa: I001 - Imports vary by the selected Cookiecutter options.
 # Route is lifecycle plumbing only — auth, accept, dispatch loop, disconnect.
 # Per-turn orchestration lives in app.services.agent_session.AgentSession.
 import logging
@@ -10,21 +11,11 @@ import secrets
 from uuid import UUID
 {%- endif %}
 
-from fastapi import APIRouter, WebSocket, WebSocketDisconnect{%- if cookiecutter.websocket_auth_api_key %}, Query{%- endif %}
-
-from app.core.config import settings
-from app.schemas.base import AgentModelsResponse
-from app.services.agent import AgentConnectionManager, send_event
-from app.services.agent_session import AgentSession
-{%- if cookiecutter.websocket_auth_jwt %}
-from app.api.deps import CurrentUserWS
+from fastapi import APIRouter, WebSocket, WebSocketDisconnect{%- if cookiecutter.websocket_auth_api_key %}, Query{%- endif %}{%- if cookiecutter.use_pydantic_ai %}, status{%- endif %}
+{%- if cookiecutter.use_pydantic_ai %}
+from app.agents.assistant import get_agent
 {%- endif %}
 {%- if cookiecutter.use_pydantic_deep and cookiecutter.use_jwt %}
-from app.agents.pydantic_deep_assistant import PydanticDeepContext, get_agent
-from app.api.deps import get_conversation_service, get_project_service
-from app.core.exceptions import AuthorizationError, NotFoundError
-from app.db.session import get_db_context
-from app.schemas.conversation import ConversationCreate, MessageCreate
 from pydantic_ai import (
     AgentRunResultEvent,
     FunctionToolCallEvent,
@@ -34,6 +25,26 @@ from pydantic_ai import (
 )
 from pydantic_ai.messages import ModelMessage
 {%- endif %}
+{%- if cookiecutter.use_jwt or cookiecutter.websocket_auth_jwt %}
+from app.api.deps import {% if cookiecutter.use_jwt %}CurrentUser{% endif %}{% if cookiecutter.use_jwt and cookiecutter.websocket_auth_jwt %}, {% endif %}{% if cookiecutter.websocket_auth_jwt %}CurrentUserWS{% endif %}
+{%- endif %}
+{%- if cookiecutter.use_pydantic_deep and cookiecutter.use_jwt %}
+from app.agents.pydantic_deep_assistant import PydanticDeepContext, get_agent
+from app.api.deps import get_conversation_service, get_project_service
+{%- endif %}
+
+from app.core.config import settings
+{%- if cookiecutter.use_pydantic_deep and cookiecutter.use_jwt %}
+from app.core.exceptions import AuthorizationError, NotFoundError
+from app.db.session import get_db_context
+from app.schemas.conversation import ConversationCreate, MessageCreate
+{%- endif %}
+{%- if cookiecutter.use_pydantic_ai %}
+from app.schemas.agent_structured import StructuredAgentOutput, StructuredAgentRequest
+{%- endif %}
+from app.schemas.base import AgentModelsResponse
+from app.services.agent import AgentConnectionManager{%- if cookiecutter.use_pydantic_deep and cookiecutter.use_jwt %}, send_event{%- endif %}
+from app.services.agent_session import AgentSession
 
 logger = logging.getLogger(__name__)
 
@@ -49,6 +60,29 @@ async def list_models() -> dict[str, Any]:
         "default": settings.AI_MODEL,
         "models": settings.AI_AVAILABLE_MODELS,
     }
+
+{%- if cookiecutter.use_pydantic_ai %}
+
+
+@router.post(
+    "/agent/structured",
+    response_model=StructuredAgentOutput,
+    status_code=status.HTTP_200_OK,
+)
+async def create_structured_agent_response(
+    data: StructuredAgentRequest,
+{%- if cookiecutter.use_jwt %}
+    _user: CurrentUser,
+{%- endif %}
+) -> StructuredAgentOutput:
+    """Generate a schema-validated response with the configured LLM provider."""
+    return await get_agent().run_structured(
+        data.prompt,
+{%- if cookiecutter.use_jwt %}
+        user_id=str(_user.id),
+{%- endif %}
+    )
+{%- endif %}
 
 {%- if cookiecutter.websocket_auth_api_key %}
 

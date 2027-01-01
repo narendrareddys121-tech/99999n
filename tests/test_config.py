@@ -172,6 +172,7 @@ class TestProjectConfig:
             "enable_redis",
             "enable_caching",
             "enable_rate_limiting",
+            "enable_mongodb_crud",
             "enable_pagination",
             "enable_sentry",
             "enable_prometheus",
@@ -193,6 +194,19 @@ class TestProjectConfig:
 
         for key in expected_keys:
             assert key in context, f"Missing key: {key}"
+
+    def test_mongodb_crud_is_opt_in(self) -> None:
+        """MongoDB CRUD can be enabled without replacing PostgreSQL."""
+        config = ProjectConfig(
+            project_name="test",
+            enable_mongodb_crud=True,
+            background_tasks=BackgroundTaskType.NONE,
+        )
+
+        context = config.to_cookiecutter_context()
+
+        assert context["database"] == "postgresql"
+        assert context["enable_mongodb_crud"] is True
 
 
 class TestCookiecutterContext:

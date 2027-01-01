@@ -22,6 +22,7 @@ flowchart LR
     Frontend --> Backend[FastAPI backend]
     Browser --> Backend
     Backend --> DB[(PostgreSQL, optional)]
+    Backend --> Mongo[(MongoDB CRUD example, optional)]
     Backend --> Redis[(Redis, optional)]
     Backend --> LLM[LLM provider, optional]
     Backend --> Vectors[(Vector store, optional)]
@@ -64,6 +65,7 @@ Services and application orchestration
   └── RAG ingestion and retrieval (optional)
           │
           ├── Repositories / data access ── PostgreSQL (optional)
+          ├── MongoDB CRUD example ──────── MongoDB (optional, independent collection)
           ├── Vector-store adapter ───────── Milvus / Qdrant /
           │                                  ChromaDB / pgvector (optional)
           ├── Cache / task broker ────────── Redis (optional)
@@ -82,6 +84,9 @@ selected framework, provider, and storage configuration.
 - **Select features at generation time:** Configuration controls which
   integrations and supporting files are rendered, reducing unnecessary
   dependencies in the result.
+- **Keep MongoDB supplemental:** The optional Mongo CRUD example adds a
+  separately configured document store; it does not replace PostgreSQL or
+  change the generated relational schema.
 - **Validate combinations before rendering:** The CLI and typed configuration
   catch incompatible options, such as RAG without a database or a Redis-backed
   task queue without Redis.

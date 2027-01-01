@@ -76,6 +76,9 @@ from app.api.routes.v1 import me_slash_commands
 {%- if cookiecutter.include_example_crud %}
 from app.api.routes.v1 import items
 {%- endif %}
+{%- if cookiecutter.enable_mongodb_crud %}
+from app.api.routes.v1 import mongo_items
+{%- endif %}
 {%- if cookiecutter.use_jwt %}
 from app.api.routes.v1 import admin_stats
 {%- endif %}
@@ -211,4 +214,7 @@ v1_router.include_router(org_integrations.router, prefix="/org/integrations", ta
 
 # Example Item CRUD (reference scaffold — safe to delete once you've added your own domain)
 v1_router.include_router(items.router, prefix="/items", tags=["items"])
+{%- endif %}
+{%- if cookiecutter.enable_mongodb_crud %}
+v1_router.include_router(mongo_items.router, prefix="/mongo/items", tags=["mongo-items"])
 {%- endif %}

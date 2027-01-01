@@ -12,6 +12,7 @@ from app.agents.prompts import DEFAULT_SYSTEM_PROMPT
 from app.agents.prompts import get_system_prompt_with_rag
 {%- endif %}
 from app.agents.utils import get_current_datetime
+from app.schemas.agent_structured import StructuredAgentOutput
 
 
 class TestDeps:
@@ -67,6 +68,15 @@ class TestAssistantAgent:
         assert agent.model_name == "gpt-4"
         assert agent.temperature == 0.5
         assert agent.system_prompt == "Custom prompt"
+
+    @pytest.mark.anyio
+    @patch("app.agents.assistant._build_model")
+    async def test_run_structured_returns_validated_schema(self, mock_build_model):
+        mock_build_model.return_value = TestModel()
+
+        result = await AssistantAgent().run_structured("Summarize a launch plan", user_id="user-1")
+
+        assert isinstance(result, StructuredAgentOutput)
 
     # ``_build_model`` is the single per-provider model factory in
     # assistant.py, so patching it keeps these tests provider-agnostic

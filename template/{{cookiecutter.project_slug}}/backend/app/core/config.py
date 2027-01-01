@@ -81,6 +81,11 @@ class Settings(BaseSettings):
     POSTGRES_USER: str = "postgres"
     POSTGRES_PASSWORD: str = ""
     POSTGRES_DB: str = "{{ cookiecutter.project_slug }}"
+{%- if cookiecutter.enable_mongodb_crud %}
+
+    MONGODB_URI: str = "mongodb://localhost:27017"
+    MONGODB_DATABASE: str = "{{ cookiecutter.project_slug }}"
+{%- endif %}
 
     @computed_field  # type: ignore[prop-decorator]
     @property

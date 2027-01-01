@@ -407,6 +407,7 @@ class ProjectConfig(BaseModel):
     enable_affiliate_program: bool = False
     enable_status_badge: bool = False
     enable_storybook: bool = False
+    enable_mongodb_crud: bool = False
 
     @computed_field
     @property
@@ -1025,4 +1026,5 @@ class ProjectConfig(BaseModel):
             "enable_affiliate_program": self.enable_affiliate_program,
             "enable_status_badge": self.enable_status_badge,
             "enable_storybook": self.enable_storybook,
+            "enable_mongodb_crud": self.enable_mongodb_crud,
         }

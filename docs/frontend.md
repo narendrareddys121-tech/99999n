@@ -14,6 +14,13 @@ This document describes the Next.js frontend architecture.
 | [TanStack Query](https://tanstack.com/query) | 5.x | Server state management |
 | [Bun](https://bun.sh) | Latest | Package manager & runtime |
 
+## JavaScript hoisting example
+
+The generated frontend includes `src/lib/hoisting-demo.ts` and a Vitest case
+that calls a function before its declaration in source order. This demonstrates
+function-declaration hoisting without relying on hoisting for application
+behavior.
+
 ---
 
 ## Project Structure

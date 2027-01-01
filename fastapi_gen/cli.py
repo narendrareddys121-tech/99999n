@@ -678,6 +678,12 @@ def new(output: Path | None, no_input: bool, name: str | None, minimal: bool) ->
         "Requires --database postgresql."
     ),
 )
+@click.option(
+    "--mongodb-crud",
+    is_flag=True,
+    default=False,
+    help="Add an authenticated MongoDB CRUD example alongside PostgreSQL.",
+)
 @click.option("--changelog", is_flag=True, default=False, help="Generate changelog page")
 @click.option("--testimonials", is_flag=True, default=False, help="Generate testimonials section")
 @click.option(
@@ -843,6 +849,7 @@ def create(
     payment_provider: str,
     billing_model: str,
     storybook: bool,
+    mongodb_crud: bool,
 ) -> None:
     """Create a new FastAPI project with specified options.
 
@@ -1286,6 +1293,9 @@ def create(
             console.print(f"[dim]Task Queue: {config.background_tasks.value}[/]")
         console.print()
 
+        if mongodb_crud:
+            config.enable_mongodb_crud = True
+
         project_path = generate_project(config, output)
         post_generation_tasks(project_path, config)
 
@@ -1475,6 +1485,7 @@ def templates() -> None:
 
     console.print("[bold]Scaffold:[/]")
     console.print("  --example-resource    Generate example Item CRUD scaffold")
+    console.print("  --mongodb-crud        Add optional MongoDB CRUD endpoints")
     console.print("                        (model → repo → service → route → migration)")
     console.print("                        Requires --database postgresql")
     console.print()

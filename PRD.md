@@ -62,6 +62,8 @@ codebase without manually assembling every integration.
   providers, vector stores, and reranking options where applicable.
 - Users **shall** be able to select supported administration, tenancy, billing,
   observability, and other template features.
+- Users **shall** be able to opt into an authenticated MongoDB CRUD example
+  alongside the PostgreSQL application database.
 - The CLI **shall** reject incompatible feature combinations before
   generation and provide actionable error messages.
 - Generated environment examples **shall** identify required configuration
@@ -75,6 +77,8 @@ codebase without manually assembling every integration.
   user interface and communicate with the backend.
 - When configured, AI capabilities **shall** integrate with the selected
   framework and provider and support the generated chat experience.
+- Pydantic AI projects **shall** provide a structured response endpoint whose
+  output is validated against a Pydantic schema.
 - When configured, RAG **shall** provide document ingestion and retrieval
   using the selected supported storage and provider options.
 - Generated projects **shall** include relevant development, testing, and

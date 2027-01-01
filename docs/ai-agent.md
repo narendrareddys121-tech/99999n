@@ -35,6 +35,21 @@ The default agent is powered by [Pydantic AI](https://ai.pydantic.dev), providin
 - WebSocket streaming responses
 - Conversation history persistence
 - Logfire observability integration
+- A separate structured-output endpoint that validates results with Pydantic
+
+### Structured outputs
+
+For Pydantic AI projects, `POST /api/v1/agent/structured` accepts a prompt and
+returns a validated object with `summary`, `key_points`, and `action_items`.
+The regular chat endpoint keeps its existing text response behavior. Configure
+the selected provider's API key in the backend environment before calling the
+endpoint.
+
+```json
+{
+  "prompt": "Summarize the launch plan and list the next actions."
+}
+```
 
 ---
 

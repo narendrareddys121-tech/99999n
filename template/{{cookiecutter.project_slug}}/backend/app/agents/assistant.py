@@ -68,6 +68,7 @@ from pydantic_ai_harness.memory import Memory
 {%- endif %}
 from app.agents.tools.ask_user_tool import MAX_QUESTIONS, QuestionItem, format_answers
 from app.agents.utils import get_current_datetime
+from app.schemas.agent_structured import StructuredAgentOutput
 {%- if cookiecutter.enable_rag %}
 from app.agents.tools.rag_tool import search_knowledge_base
 {%- endif %}
@@ -530,6 +531,23 @@ class AssistantAgent:
         logger.info("Agent run complete. Output length: %s chars", len(result.output))
 
         return result.output, tool_events, agent_deps
+
+    async def run_structured(
+        self, user_input: str, user_id: str | None = None
+    ) -> StructuredAgentOutput:
+        """Return a validated Pydantic result without changing normal chat output."""
+        model_settings: ModelSettings = ModelSettings()
+        if self.temperature is not None:
+            model_settings["temperature"] = self.temperature
+
+        structured_agent = Agent[Deps, StructuredAgentOutput](
+            model=_build_model(self.model_name),
+            output_type=StructuredAgentOutput,
+            model_settings=model_settings,
+            system_prompt=self.system_prompt,
+        )
+        result = await structured_agent.run(user_input, deps=Deps(user_id=user_id))
+        return result.output
 
     async def iter(
         self,

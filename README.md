@@ -1256,6 +1256,7 @@ generated_at = "2024-12-21T10:30:00+00:00"
 | **AI Framework** | `pydantic_ai`, `pydantic_deep`, `langchain`, `langgraph`, `deepagents` | Choose your AI agent framework |
 | **LLM Provider** | `openai`, `anthropic`, `google`, `openrouter`, `openai_compatible`, `all` | OpenRouter and OpenAI-compatible only with Pydantic AI / Pydantic Deep Agents |
 | **RAG** | `--rag` | Enable RAG with vector database |
+| **MongoDB CRUD example** | `--mongodb-crud` | Add authenticated MongoDB CRUD endpoints alongside PostgreSQL |
 | **Vector Store** | `milvus`, `qdrant`, `chromadb`, `pgvector` | pgvector uses existing PostgreSQL |
 | **Background Tasks** | `none`, `celery`, `taskiq`, `arq`, `prefect` | Distributed queues / orchestration |
 | **Frontend** | `none`, `nextjs` | Next.js 15 + React 19 |

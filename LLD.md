@@ -18,6 +18,7 @@ the template is the source of truth for individual feature implementations.
 | `template/cookiecutter.json` | Defines the Cookiecutter input context and default template choices. |
 | `template/hooks/` | Applies template lifecycle behavior during or after project rendering. |
 | `fastapi_gen/upgrade/` | Implements template-version fetching, classification, merge/reconciliation, recovery, and upgrade reporting. |
+| `--mongodb-crud` template option | Adds an authenticated async MongoDB CRUD example without changing the PostgreSQL application database. |
 | `tests/` | Exercises generator configuration, CLI behavior, generated projects, and upgrade behavior. |
 
 ## Project creation flow
@@ -87,6 +88,22 @@ Examples of configuration constraints include:
 
 For exact supported flags and defaults, refer to the CLI help, configuration
 models, and `template/cookiecutter.json`.
+
+### Optional MongoDB CRUD
+
+The `--mongodb-crud` flag adds a PyMongo async client to the application
+lifespan and exposes owner-scoped CRUD routes under `/api/v1/mongo/items`.
+MongoDB connection details come from `MONGODB_URI` and `MONGODB_DATABASE`;
+the MongoDB server must be available at application startup. MongoDB documents
+are independent of the PostgreSQL models and do not alter SQL migrations.
+
+### Structured LLM response
+
+Pydantic AI projects expose `POST /api/v1/agent/structured`. A bounded prompt
+schema is sent to the configured provider through a separate Pydantic AI agent
+whose `output_type` is the response Pydantic model. The response is validated
+before it is returned; the existing text chat and WebSocket stream are
+unchanged.
 
 ## Generated backend request patterns
 

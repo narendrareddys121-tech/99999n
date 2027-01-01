@@ -5,13 +5,17 @@ import logging
 import secrets
 from collections.abc import AsyncGenerator
 from contextlib import asynccontextmanager, suppress
-{%- if cookiecutter.enable_redis or cookiecutter.enable_rag or cookiecutter.use_telegram or cookiecutter.use_slack %}
-from typing import {% if cookiecutter.use_telegram or cookiecutter.use_slack %}Any, {% endif %}TypedDict
+{%- if cookiecutter.enable_redis or cookiecutter.enable_rag or cookiecutter.use_telegram or cookiecutter.use_slack or cookiecutter.enable_mongodb_crud %}
+from typing import {% if cookiecutter.use_telegram or cookiecutter.use_slack or cookiecutter.enable_mongodb_crud %}Any, {% endif %}TypedDict
 {%- endif %}
 
 from fastapi import FastAPI
 {%- if cookiecutter.enable_prometheus %}
 from fastapi import Depends, Header, HTTPException, status as http_status
+{%- endif %}
+{%- if cookiecutter.enable_mongodb_crud %}
+from pymongo import AsyncMongoClient
+from pymongo.errors import PyMongoError
 {%- endif %}
 {%- if cookiecutter.enable_pagination %}
 from fastapi_pagination import add_pagination
@@ -97,7 +101,7 @@ from app.admin import setup_admin
 
 logger = logging.getLogger(__name__)
 
-{%- if cookiecutter.enable_redis or cookiecutter.enable_rag or cookiecutter.use_telegram or cookiecutter.use_slack %}
+{%- if cookiecutter.enable_redis or cookiecutter.enable_rag or cookiecutter.use_telegram or cookiecutter.use_slack or cookiecutter.enable_mongodb_crud %}
 
 
 class LifespanState(TypedDict, total=False):
@@ -112,6 +116,9 @@ class LifespanState(TypedDict, total=False):
 {%- if cookiecutter.enable_reranker %}
     rerank_service: RerankService
 {%- endif %}
+{%- endif %}
+{%- if cookiecutter.enable_mongodb_crud %}
+    mongodb: Any
 {%- endif %}
 {%- endif %}
 
@@ -129,13 +136,13 @@ async def _start_channel_polling(adapter: Any, channel: str, decrypt_fn: Any) ->
 
 
 @asynccontextmanager
-async def lifespan(app: FastAPI) -> AsyncGenerator[{% if cookiecutter.enable_redis or cookiecutter.enable_rag or cookiecutter.use_telegram or cookiecutter.use_slack %}LifespanState{% else %}None{% endif %}, None]:
+async def lifespan(app: FastAPI) -> AsyncGenerator[{% if cookiecutter.enable_redis or cookiecutter.enable_rag or cookiecutter.use_telegram or cookiecutter.use_slack or cookiecutter.enable_mongodb_crud %}LifespanState{% else %}None{% endif %}, None]:
     """Application lifespan - startup and shutdown events.
 
     Resources yielded here are available via request.state in route handlers.
     See: https://asgi.readthedocs.io/en/latest/specs/lifespan.html#lifespan-state
     """
-{%- if cookiecutter.enable_redis or cookiecutter.enable_rag or cookiecutter.use_telegram or cookiecutter.use_slack %}
+{%- if cookiecutter.enable_redis or cookiecutter.enable_rag or cookiecutter.use_telegram or cookiecutter.use_slack or cookiecutter.enable_mongodb_crud %}
     state: LifespanState = {}
 {%- endif %}
 {%- if cookiecutter.enable_logfire %}
@@ -252,6 +259,16 @@ async def lifespan(app: FastAPI) -> AsyncGenerator[{% if cookiecutter.enable_red
         logger.error("Slack: failed to start Socket Mode: %s", _slack_exc)
 {%- endif %}
 
+{%- if cookiecutter.enable_mongodb_crud %}
+    mongodb_client = AsyncMongoClient(settings.MONGODB_URI, serverSelectionTimeoutMS=5000)
+    try:
+        await mongodb_client.admin.command("ping")
+    except PyMongoError:
+        await mongodb_client.close()
+        raise
+    state["mongodb"] = mongodb_client[settings.MONGODB_DATABASE]
+{%- endif %}
+
 {%- if cookiecutter.enable_seed_admin %}
     _first_admin = getattr(settings, "FIRST_ADMIN_EMAIL", "")
     if _first_admin:
@@ -266,7 +283,7 @@ async def lifespan(app: FastAPI) -> AsyncGenerator[{% if cookiecutter.enable_red
             logger.warning("FIRST_ADMIN_EMAIL promotion failed: %s", _e)
 {%- endif %}
 
-{%- if cookiecutter.enable_redis or cookiecutter.enable_rag or cookiecutter.use_telegram or cookiecutter.use_slack %}
+{%- if cookiecutter.enable_redis or cookiecutter.enable_rag or cookiecutter.use_telegram or cookiecutter.use_slack or cookiecutter.enable_mongodb_crud %}
     yield state
 {%- else %}
     yield
@@ -306,6 +323,9 @@ async def lifespan(app: FastAPI) -> AsyncGenerator[{% if cookiecutter.enable_red
 {%- if cookiecutter.enable_redis %}
     if "redis" in state:
         await state["redis"].close()
+{%- endif %}
+{%- if cookiecutter.enable_mongodb_crud %}
+    await mongodb_client.close()
 {%- endif %}
 
     await close_db()
